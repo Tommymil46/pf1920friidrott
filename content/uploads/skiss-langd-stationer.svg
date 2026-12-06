@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 960 540">
+<defs>
+<marker id="pil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b4fa0"/></marker>
+</defs>
+<rect width="960" height="540" fill="#ffffff"/>
+<g font-family="Helvetica, Arial, sans-serif" fill="#14201c">
+<!-- Mittlinje -->
+<rect x="478" y="0" width="9" height="540" fill="#e3e8e6" stroke="#5c6a66" stroke-width="1.5"/>
+
+<!-- Station 3 – Lek (vänster) -->
+<text x="102" y="66" font-size="19">Station 3 - Lek <tspan font-size="15">(om det</tspan></text>
+<text x="102" y="90" font-size="15">blir tre grupper)</text>
+<text x="102" y="142" font-size="21">*Krokodilfloden <tspan font-size="15">(kan</tspan></text>
+<text x="102" y="166" font-size="15">varieras mellan</text>
+<text x="102" y="190" font-size="15">stillastående hopp och med</text>
+<text x="102" y="214" font-size="15">ansats)</text>
+<text x="102" y="242" font-size="21">*Fyll ut med</text>
+<text x="102" y="270" font-size="21">ytterligare en lek om</text>
+<text x="102" y="298" font-size="21">det behövs</text>
+
+<!-- Instruktion för ringarna -->
+<g font-size="12.5">
+<text x="248" y="424">Starta från låg plint. Häng i</text>
+<text x="248" y="442">ringar med raka armar, med</text>
+<text x="248" y="460">benen rakt fram som under ett</text>
+<text x="248" y="478">längdhopp. Släpp taget, och</text>
+<text x="248" y="496">landa på rumpan i tjockmadrass</text>
+</g>
+
+<!-- Station 1 – Längdhopp stafett -->
+<text x="606" y="32" font-size="21">Station 1 -</text>
+<text x="606" y="62" font-size="21">Längdhopp Stafett</text>
+<rect x="515" y="89" width="48" height="28" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<rect x="515" y="134" width="48" height="28" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<line x1="590" y1="106" x2="908" y2="106" stroke="#1b4fa0" stroke-width="1.5" marker-end="url(#pil)"/>
+<line x1="596" y1="148" x2="915" y2="148" stroke="#1b4fa0" stroke-width="1.5" marker-end="url(#pil)"/>
+
+<!-- Station 2 – hoppbana tillbaka -->
+<rect x="535" y="261" width="29" height="48" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<rect x="578" y="261" width="29" height="48" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<rect x="626" y="261" width="29" height="48" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<rect x="673" y="261" width="29" height="48" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<rect x="761" y="271" width="21" height="29" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<rect x="804" y="271" width="21" height="29" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<rect x="847" y="271" width="21" height="29" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<rect x="889" y="271" width="21" height="29" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<text x="528" y="324" font-size="12.5">hopp mellan tunna mattor</text>
+<text x="528" y="342" font-size="12.5">(inte nudda golv)</text>
+<text x="740" y="318" font-size="12.5">Jämfotahopp upp på pallplintar</text>
+<!-- ihålig pil åt vänster -->
+<path d="M782,338.5 L686,338.5 L686,335 L676,341 L686,347 L686,343.5 L782,343.5 Z" fill="#ffffff" stroke="#1b4fa0" stroke-width="1.3"/>
+
+<text x="683" y="378" font-size="21">Station 2</text>
+<!-- låg plint -->
+<rect x="509" y="424" width="21" height="27" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<!-- tjockmadrass med ringar -->
+<rect x="540" y="390" width="150" height="98" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<line x1="570" y1="373" x2="563" y2="436" stroke="#14201c" stroke-width="1.2"/>
+<line x1="586" y1="373" x2="579" y2="436" stroke="#14201c" stroke-width="1.2"/>
+<circle cx="563" cy="443" r="7" fill="#ffffff" stroke="#14201c" stroke-width="1.2"/>
+<circle cx="579" cy="443" r="7" fill="#ffffff" stroke="#14201c" stroke-width="1.2"/>
+<!-- ihålig pil åt höger -->
+<path d="M695,434.5 L765,434.5 L765,430 L775,437 L765,444 L765,439.5 L695,439.5 Z" fill="#ffffff" stroke="#1b4fa0" stroke-width="1.3"/>
+<!-- tjockmadrass längdhopp -->
+<rect x="793" y="390" width="150" height="98" rx="2" fill="#e6ecea" stroke="#5c6a66" stroke-width="1.5"/>
+<text x="522" y="526" font-size="16">Längdhopp med ringar</text>
+<text x="810" y="521" font-size="16">Längdhopp</text>
+</g>
+</svg>
