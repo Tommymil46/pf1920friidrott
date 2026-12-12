@@ -64,4 +64,5 @@ const srv = http.createServer((req, res) => {
     svar(404, { message: 'Not Found: ' + u.pathname });
   });
 });
-srv.listen(9099, '127.0.0.1', () => console.log('fejk-github på 9099'));
+const PORT = Number(process.env.FEJK_PORT || 9099);
+srv.listen(PORT, '127.0.0.1', () => console.log('fejk-github på ' + PORT));

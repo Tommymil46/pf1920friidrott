@@ -26,7 +26,7 @@ async function byteLosenord(p, start, nytt) {
 
 const kollar = [];
 const k = (n, v) => kollar.push([n, !!v]);
-const BAS = process.env.BAS || 'http://127.0.0.1:8096';
+const BAS = process.env.BAS || 'http://127.0.0.1:' + (process.env.PORT || 8096);
 
 // tomt arkiv
 await p.goto(BAS + '/arkiv.html', { waitUntil: 'networkidle' });

@@ -4,3 +4,5 @@ npm-debug.log*
 server/.env
 .DS_Store
 _site/
+out/
+__pycache__/

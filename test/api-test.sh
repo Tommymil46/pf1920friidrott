@@ -1,5 +1,7 @@
 set -e
-B=http://127.0.0.1:8096/api
+# Port: PORT (förval 8096) – samma som servern ska lyssna på.
+BAS=${BAS:-http://127.0.0.1:${PORT:-8096}}
+B=$BAS/api
 ok(){ printf "  OK   %s\n" "$1"; }
 fel(){ printf "  FEL  %s\n" "$1"; MISS=$((MISS+1)); }
 MISS=0
@@ -179,7 +181,7 @@ printf '\x89PNG\r\n\x1a\n0123456789' > /tmp/testbild.png
 U=$(curl -sS -X POST $B/upload -H "$AUTH" -F "fil=@/tmp/testbild.png;type=image/png")
 echo "$U" | python3 -c "import sys,json;d=json.load(sys.stdin);assert d['typ']=='bild';assert d['url'].startswith('content/uploads/');assert d['url'].endswith('.png')" && ok "bilduppladdning committas" || fel "bilduppladdning: $U"
 FILURL=$(echo "$U" | python3 -c "import sys,json;print(json.load(sys.stdin)['url'])")
-K=$(curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:8096/api/filer/$(basename $FILURL)")
+K=$(curl -sS -o /dev/null -w "%{http_code}" "$B/filer/$(basename $FILURL)")
 [ "$K" = "200" ] && ok "uppladdad fil nås direkt via API:t" || fel "filhämtning gav $K"
 
 # 14. uppladdning: pdf

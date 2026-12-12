@@ -1,7 +1,8 @@
 set -e
 # Verifierar standardläget: KRAV_LOSENORDSBYTE=0 (eller osatt). Ledare ska
 # kunna redigera direkt med kontonamnet som lösenord, utan att tvingas byta.
-B=http://127.0.0.1:8093/api
+# Port: PORT (förval 8093) – samma som servern ska lyssna på.
+B=${BAS:-http://127.0.0.1:${PORT:-8093}}/api
 ok(){ printf "  OK   %s\n" "$1"; }
 fel(){ printf "  FEL  %s\n" "$1"; MISS=$((MISS+1)); }
 MISS=0

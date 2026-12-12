@@ -133,13 +133,16 @@ Blir det fler än tre sidor erbjuder appen ett kompakt läge utan bilder.
 npm install                 # Playwright
 cd server && npm install && cd ..
 node test/fejk-github.mjs & # låtsas-GitHub, se test/README.md
-bash test/api-test.sh       # 37 kontroller av API och behörigheter
+bash test/api-test.sh       # 41 kontroller av API och behörigheter
 npm run test:webb           # 16 kontroller av inloggning i webbläsare
 npm run test:e2e            # 20 kontroller av hela redigeringsflödet
 node test/arkiv-test.mjs    # 11 kontroller av arkivet
 node test/pages-test.mjs    # 12 kontroller av båda publiceringslägena
+node test/innehall-test.mjs # datakontroll av content/ och web/ (ingen server)
+/usr/bin/python3 -m unittest test/test_natt_kontroll.py   # nattkontrollens enhetstest
 ```
 
+Portarna är förval (8096, 8099, 9099 …) och kan ändras med `PORT` och `FEJK_PORT`.
 Varje svit vill ha en nystartad server – de byter lösenord, så andra körningen
 mot samma `DATA_DIR` misslyckas annars. Se [test/README.md](test/README.md).
 
@@ -152,6 +155,16 @@ node test/worker-api-test.mjs   # 51 kontroller, workern anropas direkt
 
 Se [worker/README.md](worker/README.md#test) för hur man även testar mot en
 riktig `workerd`-runtime via `wrangler dev` (4 ytterligare kontroller).
+
+### Kontroller som körs av sig själva
+
+* **Innehållstestet** (`test/innehall-test.mjs`) körs i `pages.yml` före varje
+  publicering och stoppar den om innehållet är trasigt (saknade bilder,
+  okända ledare i schemat, fel veckonummer, personuppgifter m.m.).
+* **Nattkontrollen** (`test/natt-kontroll.py`, `launchd/com.hallenkvist.pf1920-koll.plist`)
+  körs 05:25 på hallenkvist och lägger punkter i To Do-listan om schemat tar
+  slut, ett pass saknar ledare, sidan ligger efter `main` eller innehållstestet
+  larmar. Se [test/README.md](test/README.md#nattkontroll).
 
 ## Utveckling lokalt
 
