@@ -10,7 +10,8 @@ inte det som råkar ligga i arbetskopian):
   schema_ledare   har ett ej inställt tillfälle inom 7 dagar ansvariga ledare?
   pages_aktuell   har den publicerade sidan (version.txt) samma commit som origin/main (eller senaste
                   commit som berör publiceringen)? Larmar först när den commiten är äldre än 2 timmar.
-  innehall        node test/innehall-test.mjs mot origin/main; larmar om exit != 0.
+  innehall        node test/innehall-test.mjs --strikt mot origin/main; larmar om exit != 0 (fel eller okända namn).
+                  HA-punkten innehåller bara antal; detaljerna ligger i out/natt.log.
 
 Bara standardbiblioteket (python3 3.9). HA-token läses vid körning ur ~/.config/hallenkvist/ha.env
 och skrivs aldrig ut. Utdata (state, status, logg) hamnar i out/, som är gitignorerad.
@@ -40,9 +41,24 @@ class Punkt:
 
 
 # ---------- git / http (byts ut i testerna) ----------
+GIT_TIMEOUT = 60
+_git_stderr = ""  # stderr från senaste misslyckade git-anrop (utan inloggningsdelar i adresser)
+
+
 def git(*a, text=True):
-    r = subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=text)
+    global _git_stderr
+    try:
+        r = subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=text, timeout=GIT_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        _git_stderr = "tidsgräns (%d s)" % GIT_TIMEOUT
+        return 124, "" if text else b""
+    err = r.stderr if text else r.stderr.decode("utf-8", "replace")
+    _git_stderr = re.sub(r"://[^@/\s]+@", "://", err).strip()[:200] if r.returncode else ""
     return r.returncode, r.stdout
+
+
+def _gitfel(vad):
+    return "%s misslyckades%s" % (vad, ": " + _git_stderr if _git_stderr else "")
 
 
 _cache = None  # sätts av kor(): hämtningen från GitHub görs en gång per körning
@@ -65,14 +81,14 @@ def hamta():
 def _hamta_nu():
     rc, _ = git("fetch", "-q")
     if rc != 0:
-        raise RuntimeError("git fetch misslyckades")
+        raise RuntimeError(_gitfel("git fetch"))
 
 
 def schema_json():
     hamta()
     rc, ut = git("show", "%s:content/schema.json" % GREN)
     if rc != 0:
-        raise RuntimeError("kunde inte läsa content/schema.json ur %s" % GREN)
+        raise RuntimeError(_gitfel("git show content/schema.json ur %s" % GREN))
     return json.loads(ut)
 
 
@@ -106,7 +122,10 @@ def kontroll_schema_framat(idag):
     if any((d - idag).days <= FRAMAT_DAGAR for d, _ in t):
         return []
     rest = "nästa är %s" % t[0][0].isoformat() if t else "inget senare tillfälle finns heller"
-    return [Punkt("schemaslut:" + _vecka(idag),
+    # En punkt per uppehåll: nyckeln är det senaste planerade tillfällets datum, så den inte
+    # kommer tillbaka varje vecka efter avbockning – först när nya tillfällen lagts in och tagit slut.
+    planerade = [x["datum"] for x in schema_json().get("tillfallen", []) if not x.get("installt") and x.get("pass")]
+    return [Punkt("schemaslut:" + (max(planerade) if planerade else "inga"),
                   "%sschemat saknar träning med pass de närmaste %d dagarna (%s)" % (PREFIX, FRAMAT_DAGAR, rest),
                   lik="schemat saknar träning")]
 
@@ -125,12 +144,12 @@ def kontroll_pages_aktuell(idag):
     hamta()
     rc, main = git("rev-parse", GREN)
     if rc != 0:
-        raise RuntimeError("git rev-parse %s misslyckades" % GREN)
+        raise RuntimeError(_gitfel("git rev-parse %s" % GREN))
     main = main.strip()
     # Senaste commit som faktiskt utlöser publicering (docs/test-ändringar gör det inte).
     rc, pub = git("log", "-1", "--format=%H %ct", GREN, "--", *PUBLICERAR)
     if rc != 0 or not pub.strip():
-        raise RuntimeError("hittar ingen publicerande commit på %s" % GREN)
+        raise RuntimeError(_gitfel("git log (publicerande commit på %s)" % GREN))
     pub_sha, pub_tid = pub.split()
     svar = http_get(PAGES_URL)
     m = re.search(r"\b([0-9a-f]{40})\b", svar)
@@ -171,12 +190,12 @@ def kor_innehallstest():
     hamta()
     rc, tarbytes = git("archive", GREN, text=False)
     if rc != 0:
-        raise RuntimeError("git archive %s misslyckades" % GREN)
+        raise RuntimeError(_gitfel("git archive %s" % GREN))
     tmp = tempfile.mkdtemp(prefix="pf-natt-")
     try:
         with tarfile.open(fileobj=io.BytesIO(tarbytes)) as tf:
             tf.extractall(tmp)
-        r = subprocess.run([node_sokvag(), os.path.join(REPO, "test", "innehall-test.mjs"), tmp],
+        r = subprocess.run([node_sokvag(), os.path.join(REPO, "test", "innehall-test.mjs"), tmp, "--strikt"],
                            capture_output=True, text=True, timeout=120)
         return r.returncode, r.stdout + r.stderr
     finally:
@@ -187,10 +206,13 @@ def kontroll_innehall(idag):
     rc, ut = kor_innehallstest()
     if rc == 0:
         return []
-    fel = [r.strip()[5:].strip() for r in ut.splitlines() if r.strip().startswith("FEL")]
-    forsta = fel[0] if fel else (ut.strip().splitlines() or ["inget utdata"])[-1]
-    mer = " (+%d till)" % (len(fel) - 1) if len(fel) > 1 else ""
-    return [Punkt("innehall:" + _vecka(idag), "%sinnehållstestet larmar – %s%s" % (PREFIX, forsta[:160], mer),
+    # Utdata kan bära fritext och namn ur innehållet: det hamnar bara i den lokala loggen, inte i HA.
+    rader = [r for r in ut.splitlines() if r.strip().startswith(("FEL", "VARNING"))]
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "natt.log"), "w", encoding="utf-8") as f:
+        f.write("%s innehall-test.mjs --strikt (exit %d)\n%s\n" % (nu(), rc, ut))
+    return [Punkt("innehall:" + _vecka(idag),
+                  "%sinnehållstestet larmar (%d fel) – se out/natt.log" % (PREFIX, len(rader)),
                   lik="innehållstestet larmar")]
 
 

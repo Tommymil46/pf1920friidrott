@@ -78,10 +78,17 @@ Sviterna byter lösenord på ledarkontona. Starta om servern med en tom
 
 `node test/innehall-test.mjs [rotkatalog]` kontrollerar `content/` och `web/`: att alla
 bild-/uploadsreferenser finns, att schemats ansvariga (och passens `ansvarigaLedare`) finns
-bland ledarkontona (`LEDARE` i `worker/wrangler.toml`), att veckonumret stämmer med datumet
+bland ledarkontona (`LEDARE` i `worker/wrangler.toml`) – liksom momentens fritextfält `ansvarig` –, att veckonumret stämmer med datumet
 (annan veckodag än söndag kräver en notering), att lekarnas id är unika och namnen börjar med
 versal, samt att inga e-postadresser, telefonnummer eller personnummer publiceras. Kräver
-ingen server, inga beroenden och är inte datumberoende. Körs i `.github/workflows/pages.yml`
+ingen server, inga beroenden och är inte datumberoende.
+
+Okända namn i ansvariga är **varningar** (exit 0) som standard, eftersom fritext som "Anna & Eric",
+"Alla ledare" eller en gästtränare är normalt och inte ska stoppa publiceringen; med `--strikt` ger
+varningar också exit 1 (nattkontrollen kör så). Trasig JSON, saknade filer, dubblett-id, veckonummer
+och personuppgifter är alltid fel. Telefonmönstren kräver svensk form (07x…, +46…, riktnummer-nummer),
+så träningstext som "Bana 0 20 40 60 m" larmar inte; i JSON anges vägen, t.ex.
+`pass/lopning.json moment[3].text`. `node test/innehall-egentest.mjs` testar själva testet. Körs i `.github/workflows/pages.yml`
 före publicering tillsammans med leklänkstestet.
 
 ## Nattkontroll
@@ -95,7 +102,11 @@ lägger fynd som punkter med prefixet "PF 19/20: " i HA-listan `todo.mil46_priva
 * schemat saknar ett ej inställt tillfälle med pass inom 14 dagar,
 * ett ej inställt tillfälle inom 7 dagar saknar ansvariga ledare,
 * den publicerade sidan (`version.txt`) ligger efter `main` med mer än 2 timmar,
-* `test/innehall-test.mjs` mot `origin/main` slutar med fel.
+* `test/innehall-test.mjs --strikt` mot `origin/main` slutar med fel eller varningar (HA-punkten
+  innehåller bara antal; detaljerna ligger i `out/natt.log`).
+
+Schemaslut-punkten är en per uppehåll (nyckel = senaste planerade tillfällets datum). Alla
+git-anrop har 60 s timeout och felet bär med sig git:s stderr.
 
 Dubbletter undviks mot listan och mot `out/kontroll-state.json` (en avbockad punkt kommer
 inte tillbaka samma vecka). `out/kontroll-status.json` visar senaste körningen; är HA nere blir

@@ -35,7 +35,9 @@ jobs:
           node-version: 22
 
       - name: Kontrollera innehållet (bilder, schema, lekar, personuppgifter)
-        run: node test/innehall-test.mjs
+        run: |
+          node test/innehall-egentest.mjs
+          node test/innehall-test.mjs
 
       - name: Testa leklänkarna
         run: node test/leklankar-test.mjs

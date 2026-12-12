@@ -23,7 +23,7 @@ class Bas(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.orig = {k: getattr(nk, k) for k in ("OUT", "schema_json", "http_get", "git", "ha_http", "ha_oppna",
-                                                  "kor_innehallstest", "hamta", "nu_ts")}
+                                                  "kor_innehallstest", "hamta", "nu_ts", "node_sokvag")}
         nk.OUT = self.tmp.name
         self.schema = {"tillfallen": []}
         nk.schema_json = lambda: self.schema
@@ -100,13 +100,21 @@ class Schemat(Bas):
         self.schema["tillfallen"] = [tillf("2026-12-27")]
         self.assertEqual(len(nk.kontroll_schema_framat(IDAG)), 1)
 
-    def test_nyckeln_ar_per_vecka_sa_att_avbockad_punkt_inte_kommer_tillbaka_samma_vecka(self):
-        self.schema["tillfallen"] = []
-        a = nk.kontroll_schema_framat(datetime.date(2026, 12, 14))[0].nyckel
-        b = nk.kontroll_schema_framat(datetime.date(2026, 12, 20))[0].nyckel
-        c = nk.kontroll_schema_framat(datetime.date(2026, 12, 21))[0].nyckel
+    def test_en_punkt_per_uppehall_nyckeln_ar_sista_planerade_datum(self):
+        self.schema["tillfallen"] = [tillf("2026-12-13"), tillf("2026-12-20", pass_=None, installt=True)]
+        a = nk.kontroll_schema_framat(datetime.date(2026, 12, 30))[0].nyckel
+        b = nk.kontroll_schema_framat(datetime.date(2027, 1, 20))[0].nyckel   # veckor senare, samma uppehåll
         self.assertEqual(a, b)
-        self.assertNotEqual(b, c)
+        self.assertEqual(a, "schemaslut:2026-12-13")
+        self.schema["tillfallen"].append(tillf("2027-02-07"))   # nytt uppehåll efter ny planering
+        c = nk.kontroll_schema_framat(datetime.date(2027, 3, 1))[0].nyckel
+        self.assertEqual(c, "schemaslut:2027-02-07")
+
+    def test_uppehall_kommer_inte_tillbaka_efter_avbockning(self):
+        self.schema["tillfallen"] = [tillf("2026-12-13")]
+        p1 = nk.kontroll_schema_framat(datetime.date(2027, 1, 4))
+        p2 = nk.kontroll_schema_framat(datetime.date(2027, 1, 11))
+        self.assertEqual(p1[0].nyckel, p2[0].nyckel)
 
     def test_saknade_ledare_inom_7_dagar(self):
         self.schema["tillfallen"] = [tillf("2026-12-13"), tillf("2026-12-16", ansvariga=[]), tillf("2026-12-26", ansvariga=[])]
@@ -196,18 +204,73 @@ class Innehall(Bas):
     def test_gront_ger_inget(self):
         self.assertEqual(nk.kontroll_innehall(IDAG), [])
 
-    def test_exit_ej_noll_larmar_med_forsta_felet(self):
-        self.innehall = (1, "171 kontroller\n  FEL  schemat: 2026-09-13 är vecka 37, inte 40\n  FEL  annat\nmisslyckade: 2\n")
+    def test_exit_ej_noll_larmar_utan_fritext_i_ha_punkten(self):
+        self.innehall = (1, "171 kontroller\n  FEL  schemat: Hemlige Kalle är vecka 37\n  VARNING  ansvarig \"Gäst\"\nmisslyckade: 1\n")
         p = nk.kontroll_innehall(IDAG)
         self.assertEqual(len(p), 1)
-        self.assertIn("vecka 37", p[0].text)
-        self.assertIn("(+1 till)", p[0].text)
-        self.assertTrue(p[0].text.startswith("PF 19/20: "))
+        self.assertEqual(p[0].text, "PF 19/20: innehållstestet larmar (2 fel) – se out/natt.log")
+        self.assertNotIn("Kalle", p[0].text)
+        with open(os.path.join(self.tmp.name, "natt.log"), encoding="utf-8") as f:
+            self.assertIn("Hemlige Kalle", f.read())   # detaljerna finns i den lokala loggen
 
     def test_exit_ej_noll_utan_felrader_larmar_anda(self):
         self.innehall = (2, "SyntaxError: oväntat tecken\n")
         p = nk.kontroll_innehall(IDAG)
-        self.assertIn("SyntaxError", p[0].text)
+        self.assertEqual(len(p), 1)
+        self.assertNotIn("SyntaxError", p[0].text)
+
+    def test_strikt_flagga_skickas_till_testet(self):
+        anrop = []
+
+        class R:
+            returncode, stdout, stderr = 0, "", ""
+        orig_run, orig_arch, orig_node = nk.subprocess.run, nk.git, nk.node_sokvag
+        nk.kor_innehallstest = self.orig["kor_innehallstest"]
+        import tarfile
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w") as tf:
+            pass
+        nk.git = lambda *a, text=True: (0, buf.getvalue())
+        nk.node_sokvag = lambda: "node"
+        nk.subprocess.run = lambda cmd, **k: (anrop.append(cmd), R())[1]
+        try:
+            nk.kor_innehallstest()
+        finally:
+            nk.subprocess.run, nk.git, nk.node_sokvag = orig_run, orig_arch, orig_node
+        self.assertIn("--strikt", anrop[0])
+
+
+class GitAnrop(Bas):
+    def test_timeout_ger_tidsgrans_i_felet(self):
+        import subprocess
+        nk.git = self.orig["git"]
+        orig = nk.subprocess.run
+
+        def lang(*a, **k):
+            self.assertEqual(k["timeout"], nk.GIT_TIMEOUT)
+            raise subprocess.TimeoutExpired("git", k["timeout"])
+        nk.subprocess.run = lang
+        try:
+            rc, _ = nk.git("fetch", "-q")
+            self.assertEqual(rc, 124)
+            self.assertIn("tidsgräns", nk._gitfel("git fetch"))
+        finally:
+            nk.subprocess.run = orig
+
+    def test_stderr_tas_med_utan_inloggningsdel(self):
+        nk.git = self.orig["git"]
+        orig = nk.subprocess.run
+
+        class R:
+            returncode, stdout, stderr = 128, "", "fatal: could not read from https://user:hemligt@github.com/x/y.git\n"
+        nk.subprocess.run = lambda *a, **k: R()
+        try:
+            nk.git("fetch", "-q")
+            fel = nk._gitfel("git fetch")
+        finally:
+            nk.subprocess.run = orig
+        self.assertIn("fatal: could not read", fel)
+        self.assertNotIn("hemligt", fel)
 
 
 class Korning(Bas):

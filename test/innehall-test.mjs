@@ -12,15 +12,24 @@
      5. alla leknamn börjar med versal (web/js/leklankar.js länkar bara sådana)
      6. inga e-postadresser, telefonnummer eller personnummer i content/ och web/
 
-   Användning: node test/innehall-test.mjs [rotkatalog]   (förval: repots rot) */
+   Hårda fel (exit 1): trasig JSON, saknade filer, dubblett-id, veckonummer, versaler och personuppgifter.
+   Namnkontrollerna (ansvariga som inte är ledarkonton) är VARNINGAR som standard – fritext som
+   "Anna & Eric", "Alla ledare" eller en gästtränare är normalt och ska inte stoppa publiceringen.
+   Med --strikt ger varningar också exit 1 (nattkontrollen kör så, för att få en punkt i To Do).
+
+   Användning: node test/innehall-test.mjs [rotkatalog] [--strikt]   (förval: repots rot) */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROT = path.resolve(process.argv[2] || fileURLToPath(new URL('..', import.meta.url)));
+const ARGV = process.argv.slice(2);
+const STRIKT = ARGV.includes('--strikt');
+const ROT = path.resolve(ARGV.find(a => !a.startsWith('--')) || fileURLToPath(new URL('..', import.meta.url)));
 const fel = [];
+const varningar = [];
 const antalKollar = { n: 0 };
 const kolla = (villkor, text) => { antalKollar.n++; if (!villkor) fel.push(text); };
+const varna = (villkor, text) => { antalKollar.n++; if (!villkor) varningar.push(text); };
 const rel = (f) => path.relative(ROT, f);
 
 function filer(dir, ut = []) {
@@ -68,18 +77,18 @@ kolla(tillfallen.length > 0, 'schemat saknar tillfällen');
 const kontoLagre = new Set((konton || []).map(s => s.toLowerCase()));
 for (const t of tillfallen) {
   for (const a of t.ansvariga || []) {
-    kolla(kontoLagre.has(String(a).toLowerCase()), `schemat vecka ${t.vecka} (${t.datum}): ansvarig "${a}" finns inte bland ledarkontona (${(konton || []).join(', ')})`);
+    varna(kontoLagre.has(String(a).toLowerCase()), `schemat vecka ${t.vecka} (${t.datum}): ansvarig "${a}" finns inte bland ledarkontona (${(konton || []).join(', ')})`);
   }
 }
 
 for (const f of filer(path.join(ROT, 'content/pass')).filter(f => f.endsWith('.json'))) {
   for (const a of lasJson(f).ansvarigaLedare || []) {
-    kolla(kontoLagre.has(String(a).toLowerCase()), `${rel(f)}: ansvarigaLedare "${a}" finns inte bland ledarkontona`);
+    varna(kontoLagre.has(String(a).toLowerCase()), `${rel(f)}: ansvarigaLedare "${a}" finns inte bland ledarkontona`);
   }
   /* Momentens fritextfält "ansvarig": namn skilda med komma eller "och". */
   for (const m of lasJson(f).moment || []) {
     for (const namn of String(m.ansvarig || '').split(/\s*,\s*|\s+och\s+/i).map(x => x.trim()).filter(Boolean)) {
-      kolla(kontoLagre.has(namn.toLowerCase()), `${rel(f)}: moment "${m.id}": ansvarig "${namn}" finns inte bland ledarkontona`);
+      varna(kontoLagre.has(namn.toLowerCase()), `${rel(f)}: moment "${m.id}": ansvarig "${namn}" finns inte bland ledarkontona`);
     }
   }
 }
@@ -114,30 +123,51 @@ for (const l of lekar) {
 
 /* ---- 6. Inga personuppgifter i det som publiceras ---- */
 /* CSS hoppas över (bara siffror och färgkoder); i SVG granskas enbart texten mellan taggarna,
-   inte koordinater och andra attribut. */
+   inte koordinater och andra attribut. I JSON rapporteras vägen (t.ex. pass/lopning.json moment[3].text).
+   Telefonmönstren kräver svensk form (07x + 7 siffror, +46/0046, eller riktnummer-bindestreck-nummer),
+   så att träningstext som "Bana 0 20 40 60 m", "0-10-20 s" och "08-10 min" inte larmar. */
 const TEXT = /\.(json|html|js|mjs|svg|md|txt|xml)$/i;
 const MONSTER = [
   ['e-postadress', /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g],
-  ['telefonnummer', /(?<![\d.])(?:\+46|0046|0)[\s-]?\d{1,3}(?:[\s-]?\d{2,3}){2,3}(?![\d])/g],
+  ['telefonnummer', /(?<![\d.,/+-])(?:(?:\+46|0046)[\s-]?\(?0?\)?[\s-]?\d(?:[\s-]?\d){7,8}|07\d(?:[\s-]?\d){7}|0\d{1,2}-\d(?:[\s-]?\d){5,7})(?!\d)/g],
   ['personnummer', /(?<!\d)(?:\d{2})?\d{6}[-+]\d{4}(?!\d)/g]
 ];
-for (const f of [...filer(path.join(ROT, 'content')), ...filer(path.join(ROT, 'web'))].filter(f => TEXT.test(f))) {
-  let text = fs.readFileSync(f, 'utf8');
-  if (/\.svg$/i.test(f)) text = text.replace(/<[^>]*>/g, m => m.replace(/[^\n]/g, ' '));
+function jsonStrangar(v, vag, ut = []) {
+  if (typeof v === 'string') ut.push([vag, v]);
+  else if (Array.isArray(v)) v.forEach((x, i) => jsonStrangar(x, vag + '[' + i + ']', ut));
+  else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => jsonStrangar(x, vag ? vag + '.' + k : k, ut));
+  return ut;
+}
+function personuppgifter(plats, text) {
   for (const [typ, re] of MONSTER) {
     for (const m of text.matchAll(re)) {
       /* Visa bara typ och plats – själva uppgiften skrivs inte ut. */
-      const rad = text.slice(0, m.index).split('\n').length;
-      kolla(false, `${rel(f)}:${rad}: ser ut som ${typ}`);
+      kolla(false, `${plats(m.index)}: ser ut som ${typ}`);
     }
   }
+}
+for (const f of [...filer(path.join(ROT, 'content')), ...filer(path.join(ROT, 'web'))].filter(f => TEXT.test(f))) {
+  const text0 = fs.readFileSync(f, 'utf8');
+  const relKort = rel(f).replace(/^content\//, '');
+  if (/\.json$/i.test(f) && rel(f).startsWith('content')) {
+    let data; try { data = JSON.parse(text0); } catch { continue; } // redan rapporterat ovan
+    for (const [vag, str] of jsonStrangar(data, '')) personuppgifter(() => `${relKort} ${vag}`, str);
+    continue;
+  }
+  let text = text0;
+  if (/\.svg$/i.test(f)) text = text.replace(/<[^>]*>/g, m => m.replace(/[^\n]/g, ' '));
+  personuppgifter((i) => `${rel(f)}:${text.slice(0, i).split('\n').length}`, text);
 }
 kolla(true, '');
 
 console.log(`${antalKollar.n - 1} kontroller`);
+if (varningar.length) console.log(varningar.map(f => '  VARNING  ' + f).join('\n'));
 if (fel.length) {
   console.log(fel.map(f => '  FEL  ' + f).join('\n'));
   console.log('misslyckade:', fel.length);
+}
+if (fel.length || (STRIKT && varningar.length)) {
+  if (!fel.length) console.log('varningar (--strikt):', varningar.length);
   process.exit(1);
 }
-console.log('  OK   innehållet är i ordning');
+console.log(varningar.length ? `  OK   inga fel (${varningar.length} varningar)` : '  OK   innehållet är i ordning');
