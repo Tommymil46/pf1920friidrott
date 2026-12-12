@@ -29,6 +29,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Ett fel här stoppar publiceringen (jobbet publicera väntar på bygg).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Kontrollera innehållet (bilder, schema, lekar, personuppgifter)
+        run: node test/innehall-test.mjs
+
+      - name: Testa leklänkarna
+        run: node test/leklankar-test.mjs
+
       - name: Sätt ihop sajten
         run: |
           mkdir -p _site

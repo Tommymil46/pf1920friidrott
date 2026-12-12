@@ -1,5 +1,10 @@
 # Tester
 
+Portar och miljövariabler: alla svitar har förvalda portar (8096, 8099, 8093, 9099) som kan
+bytas utan kodändring – `PORT` för sviten och servern, `BAS` för hela adressen, `FEJK_PORT` för
+låtsas-GitHub (både `fejk-github.mjs` och `worker/test`), `URL_ACTIONS`/`URL_GREN` för pages-testet.
+Testa på lediga portar om de förvalda är upptagna.
+
 Kräver `npm install` både i repots rot (Playwright) och i `server/`, samt
 `npx playwright install chromium` – eller `CHROMIUM=/sökväg/till/chrome`
 om Chromium redan finns på maskinen.
@@ -10,7 +15,7 @@ Testar inloggning, sparning, konflikthantering, historik, återställning,
 uppladdning och spärren mot lösenordsgissning – utan att röra riktiga GitHub.
 
 ```bash
-node test/fejk-github.mjs &                       # låtsas-GitHub på :9099
+node test/fejk-github.mjs &                       # låtsas-GitHub på :9099 (FEJK_PORT=… ändrar)
 DATA_DIR=/tmp/pf-test JWT_SECRET=hemlig PORT=8096 \
   GITHUB_API=http://127.0.0.1:9099 GITHUB_OWNER=Tommymil46 \
   GITHUB_REPO=pf1920friidrott GITHUB_TOKEN=fejk KRAV_LOSENORDSBYTE=1 \
@@ -24,7 +29,7 @@ Standardläget (avstängt) testas separat, se nedan.
 ## Webbtest
 
 `test/webb-test.mjs` kör inloggning och lösenordsbyte mot en server utan
-GitHub-koppling på port 8099 – starta den med `KRAV_LOSENORDSBYTE=1` också.
+GitHub-koppling på port 8099 (`PORT=…`) – starta den med `KRAV_LOSENORDSBYTE=1` också.
 `test/e2e.mjs` kör hela redigeringsflödet – redigera, ladda upp bild, nytt
 block, flytta, ta bort, historik, återställ – mot servern på port 8096 ovan.
 
@@ -68,6 +73,38 @@ node test/pages-test.mjs
 
 Sviterna byter lösenord på ledarkontona. Starta om servern med en tom
 `DATA_DIR` mellan körningarna, annars misslyckas inloggningen andra gången.
+
+## Innehållstestet
+
+`node test/innehall-test.mjs [rotkatalog]` kontrollerar `content/` och `web/`: att alla
+bild-/uploadsreferenser finns, att schemats ansvariga (och passens `ansvarigaLedare`) finns
+bland ledarkontona (`LEDARE` i `worker/wrangler.toml`), att veckonumret stämmer med datumet
+(annan veckodag än söndag kräver en notering), att lekarnas id är unika och namnen börjar med
+versal, samt att inga e-postadresser, telefonnummer eller personnummer publiceras. Kräver
+ingen server, inga beroenden och är inte datumberoende. Körs i `.github/workflows/pages.yml`
+före publicering tillsammans med leklänkstestet.
+
+## Nattkontroll
+
+`test/natt-kontroll.py` (`/usr/bin/python3`, bara standardbiblioteket) körs av launchd 05:25
+(`launchd/com.hallenkvist.pf1920-koll.plist`, installeras för hand; skapa `out/` först).
+Den läser `origin/main` efter `git fetch` – alltså det ledarna sparat via ledartjänsten – och
+lägger fynd som punkter med prefixet "PF 19/20: " i HA-listan `todo.mil46_privat`
+(token ur `~/.config/hallenkvist/ha.env`, skrivs aldrig ut):
+
+* schemat saknar ett ej inställt tillfälle med pass inom 14 dagar,
+* ett ej inställt tillfälle inom 7 dagar saknar ansvariga ledare,
+* den publicerade sidan (`version.txt`) ligger efter `main` med mer än 2 timmar,
+* `test/innehall-test.mjs` mot `origin/main` slutar med fel.
+
+Dubbletter undviks mot listan och mot `out/kontroll-state.json` (en avbockad punkt kommer
+inte tillbaka samma vecka). `out/kontroll-status.json` visar senaste körningen; är HA nere blir
+`ok` falskt och exit 1 utan att state uppdateras.
+
+```bash
+/usr/bin/python3 test/natt-kontroll.py --torr             # visar vad som skulle läggas in, ändrar ingenting
+/usr/bin/python3 -m unittest test/test_natt_kontroll.py   # enhetstest med låtsad HA och HTTP
+```
 
 ## Leklänkar
 

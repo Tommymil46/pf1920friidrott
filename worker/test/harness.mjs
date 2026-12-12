@@ -43,7 +43,7 @@ export function miljo(overrides = {}) {
   return {
     APP_KV: mockKV(),
     JWT_SECRET: "test-hemlighet",
-    GITHUB_API: "http://127.0.0.1:9099",
+    GITHUB_API: "http://127.0.0.1:" + (process.env.FEJK_PORT || 9099),
     GITHUB_OWNER: "a", GITHUB_REPO: "b", GITHUB_TOKEN: "fejktoken", GITHUB_BRANCH: "main",
     LEDARE: "Anna,Eric,Johan,Ludvig,Tommy",
     ...overrides

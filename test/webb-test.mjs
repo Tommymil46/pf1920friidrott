@@ -7,7 +7,9 @@ const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
 const fel = [];
 p.on('pageerror', e => fel.push('PAGEERROR ' + e.message));
 p.on('console', m => { if (m.type()==='error' && !/500|Failed to load resource/.test(m.text())) fel.push('KONSOL ' + m.text()); });
-await p.goto(BAS + '/', { waitUntil: 'networkidle' });
+/* Räknar mot löpningspasset, så öppna det uttryckligen – förstasidan visar
+   annars det pass schemat pekar på just idag (datumberoende). */
+await p.goto(BAS + '/?visa=lopning', { waitUntil: 'networkidle' });
 await p.waitForTimeout(1800);
 
 /* Appen öppnar lösenordsrutan automatiskt för konton med startlösenord. */

@@ -1,6 +1,7 @@
 # Plan – vem gör vad
 
-**C** = Claude (jag), **T** = Tommy (du). Status per 2026-08-23.
+**C** = Claude (jag), **T** = Tommy (du). Status per 2026-08-23, justerad 2026-12-12
+(steg 10–15 är klara och i drift, se nedan).
 
 ## Steg 1–9: klart ✅ (C)
 
@@ -16,29 +17,25 @@
 | 8 | Arkiv över genomförda pass, läsbart och utskrivbart | C | ✅ |
 | 9 | Säkerhetsgenomgång och härdning – se [SAKERHET.md](SAKERHET.md) | C | ✅ |
 
-## Steg 10: ställ om Pages till GitHub Actions (T) – halvklart
+## Steg 10: ställ om Pages till GitHub Actions (T) ✅
 
-Pages är påslaget, men står på **Deploy from a branch**. Då serveras repot
-rakt av: appen hamnar under `/web/` och rot-adressen visade README:n.
+Klart: Pages står på **GitHub Actions** (publiceringsläget är `workflow`), så
+arbetsflödet [`pages.yml`](../.github/workflows/pages.yml) publicerar `web/` i
+roten och sidan ligger på `https://tommymil46.github.io/pf1920friidrott/`.
+Sidan tål fortfarande även läget *Deploy from a branch* (då ligger appen under
+`/web/` och rot-adressen skickar vidare dit) – det testas av
+`test/pages-test.mjs`.
 
-Jag har gjort sidan tålig mot båda lägena, så den fungerar redan nu –
-rot-adressen skickar vidare till appen. Men för den snyggare adressen:
-
-**Settings → Pages → Build and deployment → Source: GitHub Actions.**
-
-Då publicerar arbetsflödet `web/` i roten och sidan ligger direkt på
-`https://tommymil46.github.io/pf1920friidrott/`.
-
-## Steg 11–14: Cloudflare Worker – klart ✅ (C), publicering kvar (T)
+## Steg 11–14: Cloudflare Worker – klart ✅ (C), publicerad ✅ (T)
 
 Du valde väg A. Ledartjänsten finns nu byggd som en Cloudflare Worker under
 [`worker/`](../worker) – funktionellt identisk med Docker-varianten
 (inloggning, redigering, uppladdning, historik, arkiv, samma spärrar), men
 utan bcrypt/express/multer/jsonwebtoken: bara webbstandarder (PBKDF2 via Web
-Crypto, en handrullad HS256-JWT, native FormData). 36 kontroller passerar,
-varav 4 mot en riktig `workerd`-runtime (inte bara simulerat i Node).
+Crypto, en handrullad HS256-JWT, native FormData). 51 kontroller passerar i Node,
+plus 4 mot en riktig `workerd`-runtime (inte bara simulerat i Node).
 
-**Kvar för dig:**
+**Så publicerades den** (gjort – stegen står kvar som referens vid ominstallation):
 
 1. Skapa ett gratis Cloudflare-konto och logga in: `npx wrangler login`
 2. Skapa en KV-namnrymd: `npx wrangler kv namespace create APP_KV` och
@@ -55,10 +52,11 @@ Fullständig steg-för-steg-guide: [worker/README.md](../worker/README.md).
 Docker-varianten på hallenskog (`server/`) finns kvar i repot om ni någon
 gång skulle vilja byta – välj bara en av de två i produktion.
 
-## Steg 15: peka appen mot Workern (C, när adressen finns)
+## Steg 15: peka appen mot Workern (C) ✅
 
-Så fort du har adressen från `npm run deploy` sätter jag `apiBase` i
-`web/js/config.js` till den, och `ALLOWED_ORIGINS` i `wrangler.toml`.
+Klart: `apiBase` i [`web/js/config.js`](../web/js/config.js) pekar på Workern på
+`workers.dev` (adressen från `npm run deploy`), och `ALLOWED_ORIGINS` i
+`wrangler.toml` är satt till Pages-adressen.
 
 ## Steg 16: fyll passet med riktigt innehåll (T + ledarna)
 
@@ -71,6 +69,18 @@ Skriv ut ett riktigt pass och se att tre sidor räcker i praktiken. Hör av dig
 om något ska vara tätare eller glesare.
 
 ---
+
+## Automatiska kontroller (2026-12-12)
+
+* **Innehållstestet** [`test/innehall-test.mjs`](../test/innehall-test.mjs) körs i
+  `pages.yml` före publicering – ett fel stoppar publiceringen. Det kontrollerar
+  bildreferenser, att schemats ansvariga finns bland ledarkontona, veckonummer
+  mot datum, unika lekar med versal i namnet och att inga e-postadresser,
+  telefonnummer eller personnummer publiceras.
+* **Nattkontrollen** [`test/natt-kontroll.py`](../test/natt-kontroll.py) (launchd, 05:25)
+  lägger punkter med prefixet "PF 19/20: " i HA-listan om schemat tar slut, ett
+  tillfälle nästa vecka saknar ledare, den publicerade sidan ligger efter
+  `main` eller innehållstestet larmar. Se [test/README.md](../test/README.md#nattkontroll).
 
 ## Svar på frågorna (2026-08-23)
 
@@ -85,7 +95,7 @@ om något ska vara tätare eller glesare.
 
 Du valde **väg A**: ledartjänsten flyttar till Cloudflare Workers i stället
 för hallenskog. Hallenskog behöver alltså inte öppnas mot internet alls –
-`worker/` är byggd, testad (36 kontroller, varav 4 mot en riktig
+`worker/` är byggd, testad (51 kontroller i Node plus 4 mot en riktig
 `workerd`-runtime) och redo att publiceras, se stegen ovan.
 
 Docker-varianten på hallenskog finns kvar i repot om ni skulle vilja byta

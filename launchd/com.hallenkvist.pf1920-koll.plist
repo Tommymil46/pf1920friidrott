@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Nattkontroll för PF 19/20, varje natt 05:25. Se test/natt-kontroll.py.
+     Installation (görs för hand):
+       mkdir -p ~/code/pf1920friidrott/out
+       cp launchd/com.hallenkvist.pf1920-koll.plist ~/Library/LaunchAgents/
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.hallenkvist.pf1920-koll.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.hallenkvist.pf1920-koll</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/molviken/code/pf1920friidrott/test/natt-kontroll.py</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/molviken/code/pf1920friidrott</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>5</integer>
+    <key>Minute</key>
+    <integer>25</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/molviken/code/pf1920friidrott/out/kontroll.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/molviken/code/pf1920friidrott/out/kontroll.err</string>
+</dict>
+</plist>
