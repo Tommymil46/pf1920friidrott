@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "uppdaterad": "2026-11-01T13:40:00Z",
+  "uppdaterad": "2026-12-12T14:00:00Z",
   "uppdateradAv": "Tommy",
   "termin": "Höst 2026",
   "tillfallen": [
@@ -170,9 +170,17 @@
       "vecka": 51,
       "datum": "2026-12-16",
       "ansvariga": [],
+      "pass": null,
+      "installt": false,
+      "notering": "Julavslutning kl. 17:30–18:30 med stora gruppen – de håller i passet (överraskning). Observera onsdag denna vecka."
+    },
+    {
+      "vecka": 51,
+      "datum": "2026-12-20",
+      "ansvariga": [],
       "pass": "langd",
       "installt": false,
-      "notering": "Julavslutning – observera onsdag denna vecka, inte söndag"
+      "notering": "Avslutning för vår grupp, kl. 15:15–16:15"
     },
     {
       "vecka": 52,
@@ -180,7 +188,7 @@
       "ansvariga": [],
       "pass": null,
       "installt": true,
-      "notering": "Inget pass planerat ännu"
+      "notering": "Jullov"
     },
     {
       "vecka": 53,
@@ -188,7 +196,15 @@
       "ansvariga": [],
       "pass": null,
       "installt": true,
-      "notering": "Inget pass planerat ännu"
+      "notering": "Jullov"
+    },
+    {
+      "vecka": 2,
+      "datum": "2027-01-17",
+      "ansvariga": [],
+      "pass": null,
+      "installt": false,
+      "notering": "Terminsstart VT 2027 kl. 15:15–16:15 – passen planeras"
     }
   ]
 }
