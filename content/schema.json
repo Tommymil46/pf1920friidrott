@@ -177,7 +177,12 @@
     {
       "vecka": 51,
       "datum": "2026-12-20",
-      "ansvariga": [],
+      "ansvariga": [
+        "Anna",
+        "Eric",
+        "Johan",
+        "Ludvig"
+      ],
       "pass": "langd",
       "installt": false,
       "notering": "Avslutning för vår grupp, kl. 15:15–16:15"
