@@ -4,7 +4,8 @@
    Kontrollerar:
      1. alla bild-/uploads-referenser i innehållet pekar på filer som finns
      2. schemats ansvariga (och passens ansvarigaLedare) finns bland ledarkontona
-        (LEDARE i worker/wrangler.toml). Momentens fritextfält "ansvarig" kontrolleras inte.
+        (LEDARE i worker/wrangler.toml), liksom momentens fritextfält "ansvarig"
+        (delas på komma och "och").
      3. veckonumret stämmer med datumet (ISO-vecka); annan veckodag än söndag
         kräver en notering
      4. lekarnas id är unika
@@ -74,6 +75,12 @@ for (const t of tillfallen) {
 for (const f of filer(path.join(ROT, 'content/pass')).filter(f => f.endsWith('.json'))) {
   for (const a of lasJson(f).ansvarigaLedare || []) {
     kolla(kontoLagre.has(String(a).toLowerCase()), `${rel(f)}: ansvarigaLedare "${a}" finns inte bland ledarkontona`);
+  }
+  /* Momentens fritextfält "ansvarig": namn skilda med komma eller "och". */
+  for (const m of lasJson(f).moment || []) {
+    for (const namn of String(m.ansvarig || '').split(/\s*,\s*|\s+och\s+/i).map(x => x.trim()).filter(Boolean)) {
+      kolla(kontoLagre.has(namn.toLowerCase()), `${rel(f)}: moment "${m.id}": ansvarig "${namn}" finns inte bland ledarkontona`);
+    }
   }
 }
 

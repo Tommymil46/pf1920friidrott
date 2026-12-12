@@ -118,6 +118,10 @@ class Schemat(Bas):
         self.schema["tillfallen"] = [tillf("2026-12-16", ansvariga=[], installt=True)]
         self.assertEqual(nk.kontroll_schema_ledare(IDAG), [])
 
+    def test_tillfalle_utan_pass_kraver_inte_ledare(self):
+        self.schema["tillfallen"] = [tillf("2026-12-16", ansvariga=[], pass_=None), tillf("2026-12-20", ansvariga=[], pass_=None, vecka=51)]
+        self.assertEqual(nk.kontroll_schema_ledare(IDAG), [])
+
     def test_tomma_namn_raknas_som_saknade(self):
         self.schema["tillfallen"] = [tillf("2026-12-13", ansvariga=["", " "])]
         self.assertEqual(len(nk.kontroll_schema_ledare(IDAG)), 1)
