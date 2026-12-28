@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "uppdaterad": "2026-08-30T12:00:00Z",
+  "uppdaterad": "2026-12-28T14:30:00Z",
   "uppdateradAv": "system",
   "lekar": [
     {
@@ -68,6 +68,14 @@
       "filer": []
     },
     {
+      "id": "fargleken-bla-armbage",
+      "namn": "Färgleken – blå armbåge",
+      "ikon": "🎨",
+      "text": "Barnen rör sig fritt i hallen. Ledaren ropar en färg och en kroppsdel, t.ex. \"blå armbåge!\". Alla letar då snabbt upp något blått – en linje, en kon eller en kompis tröja – och sätter armbågen mot det. När alla är på plats ropar ledaren en ny färg och kroppsdel. Låt gärna barnen turas om att ropa.",
+      "bilder": [],
+      "filer": []
+    },
+    {
       "id": "hinderlopnings-stafett-i-cirkel",
       "namn": "Hinderlöpnings-stafett i cirkel",
       "ikon": "🔄",
@@ -88,6 +96,14 @@
       "namn": "Härmapan",
       "ikon": "🐒",
       "text": "En ledare (\"Pippi\") gör rörelser eller hopp som alla andra ska härma. Byt vem som är Pippi med jämna mellanrum.",
+      "bilder": [],
+      "filer": []
+    },
+    {
+      "id": "i-havet-simmar-fiskarna",
+      "namn": "I havet simmar fiskarna",
+      "ikon": "🐟",
+      "text": "Hallen är havet och barnen är fiskar som simmar runt. Lägg ut mattor eller rockringar som korallrev. Ledaren bestämmer hur fiskarna simmar: snabbt, långsamt, baklänges, som en krabba eller som en stor val. När ledaren ropar \"hajen kommer!\" simmar alla till närmaste rev, och där får många fiskar plats tillsammans. När hajen har simmat förbi börjar leken om.",
       "bilder": [],
       "filer": []
     },
@@ -160,6 +176,14 @@
       "namn": "Land, Skepp och Hav",
       "ikon": "🏝️",
       "text": "Märk ut tre zoner på marken: Land, Skepp och Hav. Ledaren ropar en av zonerna och alla springer dit. Sista in eller den som springer fel får en utmaning.",
+      "bilder": [],
+      "filer": []
+    },
+    {
+      "id": "moroten",
+      "namn": "Moroten",
+      "ikon": "🥕",
+      "text": "Barnen är morötter. De ligger på mage i en ring med huvudena mot mitten och håller varandra i händerna. En eller två är bönder och försöker dra upp morötterna genom att dra lugnt i fötterna, inte i kläderna. Den morot som lossnar ur ringen blir också bonde. Leken är slut när alla morötter är uppdragna.",
       "bilder": [],
       "filer": []
     },
@@ -256,6 +280,14 @@
       "namn": "Tunnelkull",
       "ikon": "🕳️",
       "text": "En eller flera fasta kullare. Den som blir kullad ställer sig bredbent och blir fri igen om någon som inte är kullad kryper mellan benen.",
+      "bilder": [],
+      "filer": []
+    },
+    {
+      "id": "tomma-planhalvan",
+      "namn": "Tömma planhalvan",
+      "ikon": "🏐",
+      "text": "Dela planen på mitten med en tydlig gräns, t.ex. bänkar eller konor. Två lag står på varsin planhalva med lika många mjuka bollar. På startsignalen kastar alla över bollarna till den andra sidan så snabbt de kan. Bryt efter 1–2 minuter och räkna bollarna. Laget med minst bollar på sin planhalva har vunnit.",
       "bilder": [],
       "filer": []
     },
