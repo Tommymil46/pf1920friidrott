@@ -27,6 +27,34 @@ Det finns fem träningspass: **Löpning, Rörelse, Kast, Höjd** och **Längd**.
 Klicka på flikarna högst upp för att bläddra mellan dem. Varje pass har
 samling, uppvärmning, minst fyra friidrottsmoment och en avslutning.
 
+## Samling och avslutning – så gör vi varje gång
+
+**Signal under träningen:** en vissling betyder stanna och lyssna. Därefter
+samlas alla hos ledaren, och sedan är det vattenpaus.
+
+**Samling**
+
+1. Hälsa: "Idag ska vi ha roligt och röra på oss."
+2. Fråga om någon är ny.
+3. Ledarna presenterar sig.
+4. Närvaro: alla barn räcker upp handen, ledaren pekar och barnet säger sitt
+   namn.
+5. Gå igenom reglerna:
+   * Visa var barnen får leka före och efter träningen.
+   * Lyssna när ledarna pratar.
+   * Räck upp handen när du vill säga något.
+   * Var en bra kompis: var snäll och puttas inte.
+
+**Avslutning**
+
+1. "Vad var roligt idag?" Räck upp handen, säg ditt namn och svara.
+2. "Vad vill ni göra mer av?"
+3. Avslappning i 1 minut, som en tävling.
+4. Berätta när nästa träning är.
+5. Alla lägger in handen i mitten. Kolla att alla får plats och ropa "HIF!"
+
+**Efteråt:** ledarna ställer i ordning hallen och pratar igenom passet.
+
 ## Sätta vilket pass som är aktuellt
 
 Flikens namn som har en ★ är det pass som visas först för alla besökare.
